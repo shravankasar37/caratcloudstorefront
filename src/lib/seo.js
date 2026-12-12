@@ -75,7 +75,7 @@ export function jsonLd(path, base = SITE_URL) {
     image: url(base, "/" + FOUNDER.photo),
     url: url(base, "/founder"),
     worksFor: { "@id": url(base, "/#org") },
-    alumniOf: { "@type": "CollegeOrUniversity", name: FOUNDER.college },
+    affiliation: { "@type": "CollegeOrUniversity", name: FOUNDER.college },
     homeLocation: { "@type": "Place", name: "Navi Mumbai, Maharashtra, India" },
     knowsAbout: ["Software development", "Artificial intelligence", "Jewellery billing software", "Full-stack web development", "Social media marketing"],
     sameAs: founderLinks(),
@@ -84,10 +84,14 @@ export function jsonLd(path, base = SITE_URL) {
     "@type": "Organization",
     "@id": url(base, "/#org"),
     name: "CaratCloud",
+    alternateName: ["Carat Cloud", "CaratCloud Jewellery Software", "caratcloud.in"],
+    slogan: "Simple software for small Indian businesses, in their own language",
     description: "Software company in Panvel, Navi Mumbai building simple software for small Indian businesses: jewellery shop software, restaurant software and custom software.",
     knowsAbout: ["Jewellery billing software", "Jewellery ERP", "Restaurant billing software", "Custom software development", "Social media marketing for jewellers"],
     url: url(base, "/"),
-    logo: url(base, "/img/brand/logo-full.png"),
+    logo: { "@type": "ImageObject", "@id": url(base, "/#logo"), url: url(base, "/icon-512.png"), contentUrl: url(base, "/icon-512.png"), width: 512, height: 512, caption: "CaratCloud logo" },
+    image: { "@id": url(base, "/#logo") },
+    contactPoint: { "@type": "ContactPoint", contactType: "sales and support", telephone: `+91${PHONE}`, email: EMAIL, areaServed: "IN", availableLanguage: ["Marathi", "Hindi", "English"] },
     email: EMAIL,
     telephone: `+91${PHONE}`,
     foundingDate: "2025-08",
@@ -114,7 +118,7 @@ export function jsonLd(path, base = SITE_URL) {
       priceSpecification: { "@type": "UnitPriceSpecification", price: p.price, priceCurrency: "INR", unitText: "MONTH", valueAddedTaxIncluded: false },
     })),
   };
-  const graph = [org, person, { "@type": "WebSite", "@id": url(base, "/#site"), name: "CaratCloud", url: url(base, "/"), publisher: { "@id": org["@id"] } }, app];
+  const graph = [org, person, { "@type": "WebSite", "@id": url(base, "/#site"), name: "CaratCloud", alternateName: ["Carat Cloud", "caratcloud.in"], url: url(base, "/"), inLanguage: "en-IN", publisher: { "@id": org["@id"] } }, app];
 
   if (path === "/") {
     graph.push({
@@ -145,6 +149,7 @@ export function jsonLd(path, base = SITE_URL) {
       url: url(base, "/founder"),
       name: PAGES[path].title,
       mainEntity: { "@id": person["@id"] },
+      primaryImageOfPage: { "@type": "ImageObject", url: url(base, "/" + FOUNDER.photo), caption: `${FOUNDER.name}, founder of CaratCloud` },
       about: { "@id": person["@id"] },
       isPartOf: { "@id": url(base, "/#site") },
     });
@@ -208,7 +213,7 @@ export function fallbackHtml(path) {
   }
   if (path === "/founder") {
     return (
-      `<main><h1>${esc(FOUNDER.name)}, founder of CaratCloud</h1><p>${esc(FOUNDER.bio)}</p>` +
+      `<main><h1>${esc(FOUNDER.name)}, founder of CaratCloud</h1><img src="/${FOUNDER.photo}" alt="${esc(FOUNDER.name)}, founder of CaratCloud" width="300" height="400" /><p>${esc(FOUNDER.bio)}</p>` +
       FOUNDER.about.map((a) => `<p>${esc(a)}</p>`).join("") +
       `<h2>Vision</h2><p>${esc(FOUNDER.vision)}</p><h2>Mission</h2><ul>${FOUNDER.mission.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` +
       `<h2>Find Shravan online</h2><ul>${founderLinks().map((l) => `<li><a href="${l}">${esc(l)}</a></li>`).join("")}</ul>` +
@@ -269,21 +274,23 @@ export function fallbackHtml(path) {
 export function headHtml(path, base = SITE_URL) {
   const p = PAGES[path];
   const canonical = url(base, path);
-  const img = url(base, "/" + OG_IMAGE);
+  const founder = path === "/founder";
+  const img = url(base, "/" + (founder ? FOUNDER.photo : OG_IMAGE));
   return [
     `<title>${esc(p.title)}</title>`,
     `<meta name="description" content="${esc(p.description)}" />`,
+    `<meta name="robots" content="index, follow, max-image-preview:large" />`,
     `<link rel="canonical" href="${canonical}" />`,
     `<meta property="og:site_name" content="CaratCloud" />`,
-    `<meta property="og:type" content="website" />`,
+    `<meta property="og:type" content="${founder ? "profile" : "website"}" />`,
     `<meta property="og:locale" content="en_IN" />`,
     `<meta property="og:url" content="${canonical}" />`,
     `<meta property="og:title" content="${esc(p.title)}" />`,
     `<meta property="og:description" content="${esc(p.description)}" />`,
     `<meta property="og:image" content="${img}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="CaratCloud jewellery billing software" />`,
+    `<meta property="og:image:width" content="${founder ? 800 : 1200}" />`,
+    `<meta property="og:image:height" content="${founder ? 1067 : 630}" />`,
+    `<meta property="og:image:alt" content="${founder ? `${FOUNDER.name}, founder of CaratCloud` : "CaratCloud jewellery billing software"}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(p.title)}" />`,
     `<meta name="twitter:description" content="${esc(p.description)}" />`,
@@ -294,9 +301,11 @@ export function headHtml(path, base = SITE_URL) {
 
 export const robotsTxt = (base = SITE_URL) => `User-agent: *\nAllow: /\n\nSitemap: ${url(base, "/sitemap.xml")}\n`;
 
+const SITEMAP_IMAGES = { "/": ["/icon-512.png", "/" + OG_IMAGE], "/founder": ["/" + FOUNDER.photo], "/jewellery-software-panvel": ["/img/app/dashboard_mr.webp"] };
+
 export const sitemapXml = (base = SITE_URL, lastmod = new Date().toISOString().slice(0, 10)) =>
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  Object.keys(PAGES).map((p) => `  <url><loc>${url(base, p)}</loc><lastmod>${lastmod}</lastmod></url>`).join("\n") +
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
+  Object.keys(PAGES).map((p) => `  <url><loc>${url(base, p)}</loc><lastmod>${lastmod}</lastmod>${(SITEMAP_IMAGES[p] || []).map((i) => `<image:image><image:loc>${url(base, i)}</image:loc></image:image>`).join("")}</url>`).join("\n") +
   `\n</urlset>\n`;
 
 export const llmsTxt = (base = SITE_URL) =>
