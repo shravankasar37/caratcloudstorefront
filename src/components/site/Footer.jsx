@@ -51,6 +51,7 @@ export const Footer = () => (
         </Col>
         <Col title="Company">
           <li><Link to="/founder" data-testid="footer-link-founder" className="hover:text-navy">Meet the founder</Link></li>
+          <li><Link to="/co-founder" data-testid="footer-link-cofounder" className="hover:text-navy">Meet the co-founder</Link></li>
           <Btn hash="how-it-works">How it works</Btn>
           <Btn hash="faq">FAQ</Btn>
           <Btn hash="book">Book a free demo</Btn>

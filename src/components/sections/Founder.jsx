@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Quote, Target, Compass, Linkedin, Globe, Check } from "lucide-react";
 import { SectionHead, Reveal } from "../site/Motion";
-import { FOUNDER, ROADMAP } from "@/data/caratcloud";
+import { FOUNDER, COFOUNDER, ROADMAP } from "@/data/caratcloud";
 import { asset } from "@/lib/site";
 
 // Meet the founder: photo, about, vision, mission and what is live / coming next
@@ -28,6 +28,14 @@ export const Founder = () => (
               <Link to="/founder" className="btn-ghost !px-4 !py-2.5 !text-sm" data-testid="founder-more">About Shravan<ArrowUpRight className="h-4 w-4" /></Link>
             </div>
           </figure>
+          <Link to="/co-founder" className="mt-5 flex items-center gap-4 rounded-[1.6rem] border border-line bg-white p-4 transition-shadow hover:shadow-[0_20px_50px_-30px_rgba(11,21,40,0.45)]" data-testid="cofounder-card">
+            <img src={asset(COFOUNDER.photo)} alt={`${COFOUNDER.name}, ${COFOUNDER.role}`} className="h-20 w-20 shrink-0 rounded-2xl object-cover object-top" loading="lazy" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-lg font-bold text-navy">{COFOUNDER.name}</span>
+              <span className="block text-sm font-medium text-gold-deep">{COFOUNDER.role}</span>
+            </span>
+            <ArrowUpRight className="h-5 w-5 shrink-0 text-gold-deep" />
+          </Link>
         </Reveal>
 
         <div>

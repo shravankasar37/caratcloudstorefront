@@ -1,16 +1,16 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Check, Compass, Github, Globe, Instagram, Linkedin, Quote, Target, Youtube } from "lucide-react";
 import { Reveal } from "@/components/site/Motion";
-import { FOUNDER, ROADMAP } from "@/data/caratcloud";
+import { FOUNDER, COFOUNDER, ROADMAP } from "@/data/caratcloud";
 import { asset, wa, MSG } from "@/lib/site";
 
-const LINKS = [
+const ALL_LINKS = [
   { key: "portfolio", label: "Portfolio", icon: Globe },
   { key: "linkedin", label: "LinkedIn", icon: Linkedin },
   { key: "github", label: "GitHub", icon: Github },
   { key: "instagram", label: "Instagram", icon: Instagram },
   { key: "youtube", label: "YouTube", icon: Youtube },
-].filter((l) => FOUNDER[l.key]);
+];
 
 const WORK = [
   { title: "CaratCloud Jewellery", text: "Billing, stock, saving schemes, dues and girvi software for jewellery shops, in Marathi, Hindi and English.", to: "/jewellery" },
@@ -19,8 +19,20 @@ const WORK = [
   { title: "AI projects", text: "Agentic AI, voice deepfake detection and multilingual tools, shown on his portfolio.", href: FOUNDER.portfolio },
 ];
 
-// /founder: who runs CaratCloud. Mirrors the Person schema in src/lib/seo.js.
-export default function FounderPage() {
+const COWORK = [
+  { title: "Social media for jewellers", text: "Shoots at the shop, reels and posts, planned around the festival and wedding seasons.", to: "/" },
+  WORK[0],
+  WORK[1],
+  WORK[2],
+];
+
+// /founder and /co-founder: who runs CaratCloud. Mirrors the Person schema in src/lib/seo.js.
+export default function FounderPage({ co = false }) {
+  const person = co ? COFOUNDER : FOUNDER;
+  const work = co ? COWORK : WORK;
+  const first = person.name.split(" ")[0];
+  const links = ALL_LINKS.filter((l) => person[l.key]);
+  const other = co ? { to: "/founder", text: `Meet the founder, ${FOUNDER.name}` } : { to: "/co-founder", text: `Meet the co-founder, ${COFOUNDER.name}` };
   return (
     <main className="section !pt-32 sm:!pt-40" data-testid="founder-page">
       <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-ink-2 hover:text-navy"><ArrowLeft className="h-4 w-4" />Home</Link>
@@ -28,32 +40,32 @@ export default function FounderPage() {
       <div className="mt-8 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
         <Reveal>
           <figure className="relative overflow-hidden rounded-[2rem] border border-line bg-navy shadow-[0_40px_80px_-40px_rgba(11,21,40,0.5)]">
-            <img src={asset(FOUNDER.photo)} alt={`${FOUNDER.name}, founder of CaratCloud`} className="aspect-[4/5] w-full object-cover object-top" data-testid="founder-page-photo" />
+            <img src={asset(person.photo)} alt={`${person.name}, ${person.role}`} className="aspect-[4/5] w-full object-cover object-top" data-testid="founder-page-photo" />
           </figure>
         </Reveal>
 
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-gold-deep">Founder · CaratCloud</p>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-gold-deep">{co ? "Co-founder" : "Founder"} · CaratCloud</p>
           <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-navy sm:text-5xl">
-            {FOUNDER.name}
+            {person.name}
           </h1>
-          <p className="mt-3 font-serif-i text-xl text-gold-deep sm:text-2xl">{FOUNDER.headline}</p>
+          <p className="mt-3 font-serif-i text-xl text-gold-deep sm:text-2xl">{person.headline}</p>
           <div className="mt-6 space-y-4 text-base leading-relaxed text-ink-2 md:text-lg">
-            {FOUNDER.about.map((a) => <p key={a}>{a}</p>)}
+            {person.about.map((a) => <p key={a}>{a}</p>)}
           </div>
           <div className="mt-7 flex flex-wrap gap-2">
-            {LINKS.map(({ key, label, icon: I }) => (
-              <a key={key} href={FOUNDER[key]} target="_blank" rel="noopener me" className="btn-ghost !px-4 !py-2.5 !text-sm" data-testid={`founder-page-${key}`}><I className="h-4 w-4" />{label}</a>
+            {links.map(({ key, label, icon: I }) => (
+              <a key={key} href={person[key]} target="_blank" rel="noopener me" className="btn-ghost !px-4 !py-2.5 !text-sm" data-testid={`founder-page-${key}`}><I className="h-4 w-4" />{label}</a>
             ))}
           </div>
-          <a href={wa(MSG.general)} target="_blank" rel="noopener noreferrer" className="btn-gold mt-5 inline-flex" data-testid="founder-page-whatsapp">Talk to Shravan on WhatsApp<ArrowUpRight className="h-4 w-4" /></a>
+          <a href={wa(MSG.general)} target="_blank" rel="noopener noreferrer" className="btn-gold mt-5 inline-flex" data-testid="founder-page-whatsapp">Talk to {co ? "us" : first} on WhatsApp<ArrowUpRight className="h-4 w-4" /></a>
         </div>
       </div>
 
       <section className="mt-20">
-        <h2 className="font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">What he builds</h2>
+        <h2 className="font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">{co ? "What he works on" : "What he builds"}</h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
-          {WORK.map((w) => {
+          {work.map((w) => {
             const body = (
               <>
                 <p className="flex items-center justify-between font-display text-xl font-bold text-navy">{w.title}<ArrowUpRight className="h-5 w-5 text-gold-deep" /></p>
@@ -98,6 +110,7 @@ export default function FounderPage() {
           ))}
         </ol>
       </section>
+      <Link to={other.to} className="btn-ghost mt-8 inline-flex" data-testid="founder-page-other">{other.text}<ArrowUpRight className="h-4 w-4" /></Link>
     </main>
   );
 }

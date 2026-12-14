@@ -1,5 +1,6 @@
 import { Hero } from "@/components/sections/Hero";
 import { Marquee } from "@/components/sections/Marquee";
+import { News } from "@/components/sections/News";
 import { ProductsSection } from "@/components/sections/ProductsSection";
 import { ServicesSection } from "@/components/sections/ServicesSection";
 import { Testimonials } from "@/components/sections/Testimonials";
@@ -15,6 +16,7 @@ export default function HomePage() {
     <main data-testid="home-page">
       <Hero />
       <Marquee />
+      <News />
       <ProductsSection />
       <ServicesSection />
       <SoftwarePricing />

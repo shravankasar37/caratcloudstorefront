@@ -30,6 +30,7 @@ function App() {
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/website-designs" element={<WebsiteDesignsPage />} />
         <Route path="/founder" element={<FounderPage />} />
+        <Route path="/co-founder" element={<FounderPage key="co" co />} />
         <Route path="/jewellery-software-panvel" element={<PanvelPage />} />
         <Route path="/jewellery-erp" element={<Navigate to="/jewellery" replace />} />
         <Route path="*" element={<HomePage />} />

@@ -143,6 +143,29 @@ export const FOUNDER = {
   ],
 };
 
+export const COFOUNDER = {
+  name: "Shreyas Hawaldar",
+  role: "Co-founder & CMO, CaratCloud",
+  photo: "img/co-founder.jpg",
+  linkedin: "https://www.linkedin.com/in/shreyas-hawaldar-00a50a370",
+  instagram: "",
+  headline: "Co-founder & Chief Marketing Officer of CaratCloud",
+  bio: "Shreyas Hawaldar is the co-founder and CMO of CaratCloud, a software company in Panvel, Navi Mumbai. He looks after marketing and social media at CaratCloud.",
+  about: [
+    "Shreyas Hawaldar is the co-founder and Chief Marketing Officer of CaratCloud.",
+    "He looks after marketing and social media: how CaratCloud reaches shop owners, and how the shops we work with show up online.",
+    "CaratCloud builds simple software for small Indian businesses in Marathi, Hindi and English, and helps them with their website and social media too.",
+  ],
+};
+
+export const CUSTOMERS = "10+";
+
+export const NEWS = {
+  eyebrow: "News",
+  title: "CaratCloud is now in real estate",
+  text: "After jewellery shops, we have started working in real estate. We are now serving our first real estate client, AKROCLOUD.",
+};
+
 export const REFERRAL = {
   title: "Refer a jeweller, get a month free",
   text: "When a shop you refer starts using CaratCloud, you get one month of your software plan free. Refer as many shops as you like.",

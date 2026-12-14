@@ -1,7 +1,7 @@
 // SEO for every page: titles, descriptions, structured data and the plain-HTML copy
 // that crawlers read before JavaScript runs. Used by the app (per-route <head>) and by
 // the build (vite.config.js writes it into each page's index.html).
-import { PLANS, SOCIAL, FAQS, PRODUCTS, JOURNEY, FEATURES, FOUNDER, DINE, CUSTOM, TEMPLATES, STOREFRONT, PANVEL } from "../data/caratcloud.js";
+import { PLANS, SOCIAL, FAQS, PRODUCTS, JOURNEY, FEATURES, FOUNDER, COFOUNDER, NEWS, CUSTOMERS, DINE, CUSTOM, TEMPLATES, STOREFRONT, PANVEL } from "../data/caratcloud.js";
 import { TESTIMONIALS } from "../data/testimonials.js";
 import { PHONE, PHONE_DISPLAY, EMAIL, SOCIALS } from "./site.js";
 import { PRIVACY } from "../data/privacy.js";
@@ -50,6 +50,12 @@ export const PAGES = {
       "Shravan Kasar is the founder of CaratCloud, a software company in Panvel, Navi Mumbai: jewellery billing software, websites and social media for jewellers, and AI products.",
     name: "Founder",
   },
+  "/co-founder": {
+    title: "Shreyas Hawaldar, Co-founder of CaratCloud | Chief Marketing Officer",
+    description:
+      "Shreyas Hawaldar is the co-founder and CMO of CaratCloud, a software company in Panvel, Navi Mumbai. He looks after marketing and social media at CaratCloud.",
+    name: "Co-founder",
+  },
   "/privacy": {
     title: "Privacy Policy | CaratCloud",
     description: "How CaratCloud handles your data on caratcloud.in and in the CaratCloud software: what we collect, why, how long we keep it and your rights under India's DPDP Act, 2023.",
@@ -80,6 +86,20 @@ export function jsonLd(path, base = SITE_URL) {
     knowsAbout: ["Software development", "Artificial intelligence", "Jewellery billing software", "Full-stack web development", "Social media marketing"],
     sameAs: founderLinks(),
   };
+  const coPerson = {
+    "@type": "Person",
+    "@id": url(base, "/co-founder#person"),
+    name: COFOUNDER.name,
+    givenName: "Shreyas",
+    familyName: "Hawaldar",
+    jobTitle: "Co-founder and Chief Marketing Officer",
+    description: COFOUNDER.bio,
+    image: url(base, "/" + COFOUNDER.photo),
+    url: url(base, "/co-founder"),
+    worksFor: { "@id": url(base, "/#org") },
+    knowsAbout: ["Marketing", "Social media marketing"],
+    sameAs: [COFOUNDER.linkedin, COFOUNDER.instagram].filter(Boolean),
+  };
   const org = {
     "@type": "Organization",
     "@id": url(base, "/#org"),
@@ -98,7 +118,7 @@ export function jsonLd(path, base = SITE_URL) {
     sameAs: SOCIALS.filter((s) => s.href !== "#").map((s) => s.href),
     address: { "@type": "PostalAddress", addressLocality: "Panvel", addressRegion: "Maharashtra", addressCountry: "IN" },
     areaServed: [...PANVEL.areas.map((a) => ({ "@type": "Place", name: `${a}, Maharashtra` })), { "@type": "State", name: "Maharashtra" }],
-    founder: { "@id": person["@id"] },
+    founder: [{ "@id": person["@id"] }, { "@id": coPerson["@id"] }],
   };
   const app = {
     "@type": "SoftwareApplication",
@@ -118,7 +138,7 @@ export function jsonLd(path, base = SITE_URL) {
       priceSpecification: { "@type": "UnitPriceSpecification", price: p.price, priceCurrency: "INR", unitText: "MONTH", valueAddedTaxIncluded: false },
     })),
   };
-  const graph = [org, person, { "@type": "WebSite", "@id": url(base, "/#site"), name: "CaratCloud", alternateName: ["Carat Cloud", "caratcloud.in"], url: url(base, "/"), inLanguage: "en-IN", publisher: { "@id": org["@id"] } }, app];
+  const graph = [org, person, coPerson, { "@type": "WebSite", "@id": url(base, "/#site"), name: "CaratCloud", alternateName: ["Carat Cloud", "caratcloud.in"], url: url(base, "/"), inLanguage: "en-IN", publisher: { "@id": org["@id"] } }, app];
 
   if (path === "/") {
     graph.push({
@@ -151,6 +171,17 @@ export function jsonLd(path, base = SITE_URL) {
       mainEntity: { "@id": person["@id"] },
       primaryImageOfPage: { "@type": "ImageObject", url: url(base, "/" + FOUNDER.photo), caption: `${FOUNDER.name}, founder of CaratCloud` },
       about: { "@id": person["@id"] },
+      isPartOf: { "@id": url(base, "/#site") },
+    });
+  }
+  if (path === "/co-founder") {
+    graph.push({
+      "@type": "ProfilePage",
+      "@id": url(base, "/co-founder#page"),
+      url: url(base, "/co-founder"),
+      name: PAGES[path].title,
+      mainEntity: { "@id": coPerson["@id"] },
+      primaryImageOfPage: { "@type": "ImageObject", url: url(base, "/" + COFOUNDER.photo), caption: `${COFOUNDER.name}, co-founder of CaratCloud` },
       isPartOf: { "@id": url(base, "/#site") },
     });
   }
@@ -220,6 +251,14 @@ export function fallbackHtml(path) {
       contactHtml() + `<p><a href="/">CaratCloud home</a></p></main>`
     );
   }
+  if (path === "/co-founder") {
+    return (
+      `<main><h1>${esc(COFOUNDER.name)}, co-founder of CaratCloud</h1><img src="/${COFOUNDER.photo}" alt="${esc(COFOUNDER.name)}, co-founder of CaratCloud" width="300" height="400" /><p>${esc(COFOUNDER.bio)}</p>` +
+      COFOUNDER.about.map((a) => `<p>${esc(a)}</p>`).join("") +
+      `<p><a href="${COFOUNDER.linkedin}">${esc(COFOUNDER.name)} on LinkedIn</a></p><p><a href="/founder">Founder: ${esc(FOUNDER.name)}</a></p>` +
+      contactHtml() + `<p><a href="/">CaratCloud home</a></p></main>`
+    );
+  }
   if (path === "/website-designs") {
     return (
       `<main><h1>All ${TEMPLATES.length} website designs for jewellers</h1><p>Your shop's own premium website, from ${inr(STOREFRONT.price)} a month. ${esc(STOREFRONT.points.join(". "))}.</p>` +
@@ -260,12 +299,14 @@ export function fallbackHtml(path) {
   }
   return (
     `<main><h1>Your shop runs on software, not on notebooks</h1>` +
-    `<p>CaratCloud is a software company in Panvel, Navi Mumbai, making simple software for small Indian businesses in their own language.</p>` +
+    `<p>CaratCloud is a software company in Panvel, Navi Mumbai, making simple software for small Indian businesses in their own language. Now serving ${CUSTOMERS} customers.</p>` +
+    `<h2>${esc(NEWS.title)}</h2><p>${esc(NEWS.text)}</p>` +
     `<h2>CaratCloud Jewellery: jewellery shop software</h2><p>${esc(PRODUCTS[0].text)} <a href="/jewellery">See CaratCloud Jewellery</a> · <a href="/jewellery-software-panvel">Jewellery software in Panvel</a></p>` +
     `<h2>CaratCloud Dine: restaurant software</h2><p>${esc(PRODUCTS[1].text)} <a href="/restaurant-software">Restaurant software</a></p>` +
     `<h2>Custom software</h2><p>Need software made for your own business? We design, build and support apps and websites. <a href="/custom-software">Custom software development</a></p>` +
     plansHtml() + faqHtml(FAQS) +
     `<h2>Founder</h2><p><a href="/founder">${esc(FOUNDER.name)}</a>, ${esc(FOUNDER.role)}. ${esc(FOUNDER.since)}.</p>` +
+    `<p><a href="/co-founder">${esc(COFOUNDER.name)}</a>, ${esc(COFOUNDER.role)}.</p>` +
     contactHtml() + `</main>`
   );
 }
@@ -274,8 +315,9 @@ export function fallbackHtml(path) {
 export function headHtml(path, base = SITE_URL) {
   const p = PAGES[path];
   const canonical = url(base, path);
-  const founder = path === "/founder";
-  const img = url(base, "/" + (founder ? FOUNDER.photo : OG_IMAGE));
+  const who = { "/founder": [FOUNDER, "founder"], "/co-founder": [COFOUNDER, "co-founder"] }[path];
+  const founder = Boolean(who);
+  const img = url(base, "/" + (who ? who[0].photo : OG_IMAGE));
   return [
     `<title>${esc(p.title)}</title>`,
     `<meta name="description" content="${esc(p.description)}" />`,
@@ -290,7 +332,7 @@ export function headHtml(path, base = SITE_URL) {
     `<meta property="og:image" content="${img}" />`,
     `<meta property="og:image:width" content="${founder ? 800 : 1200}" />`,
     `<meta property="og:image:height" content="${founder ? 1067 : 630}" />`,
-    `<meta property="og:image:alt" content="${founder ? `${FOUNDER.name}, founder of CaratCloud` : "CaratCloud jewellery billing software"}" />`,
+    `<meta property="og:image:alt" content="${who ? `${who[0].name}, ${who[1]} of CaratCloud` : "CaratCloud jewellery billing software"}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(p.title)}" />`,
     `<meta name="twitter:description" content="${esc(p.description)}" />`,
@@ -301,7 +343,7 @@ export function headHtml(path, base = SITE_URL) {
 
 export const robotsTxt = (base = SITE_URL) => `User-agent: *\nAllow: /\n\nSitemap: ${url(base, "/sitemap.xml")}\n`;
 
-const SITEMAP_IMAGES = { "/": ["/icon-512.png", "/" + OG_IMAGE], "/founder": ["/" + FOUNDER.photo], "/jewellery-software-panvel": ["/img/app/dashboard_mr.webp"] };
+const SITEMAP_IMAGES = { "/": ["/icon-512.png", "/" + OG_IMAGE], "/founder": ["/" + FOUNDER.photo], "/co-founder": ["/" + COFOUNDER.photo], "/jewellery-software-panvel": ["/img/app/dashboard_mr.webp"] };
 
 export const sitemapXml = (base = SITE_URL, lastmod = new Date().toISOString().slice(0, 10)) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
@@ -314,7 +356,7 @@ export const llmsTxt = (base = SITE_URL) =>
   `Next: CaratCloud Dine, restaurant software launching ${DINE.launch}. Also builds custom software.\n\n` +
   `## Pages\n\n- [Home](${url(base, "/")}): products, prices, founder and FAQ\n- [CaratCloud Jewellery](${url(base, "/jewellery")}): jewellery billing software, step by step\n` +
   `- [Restaurant software](${url(base, "/restaurant-software")}): CaratCloud Dine, launching ${DINE.launch}\n- [Custom software](${url(base, "/custom-software")}): apps and websites built for your business\n` +
-  `- [Jewellery software in Panvel](${url(base, "/jewellery-software-panvel")}): local demo, setup and support for jewellers in Panvel and Navi Mumbai\n- [Website designs](${url(base, "/website-designs")}): 15 website designs for jewellery shops\n- [Founder](${url(base, "/founder")}): ${FOUNDER.name}, founder of CaratCloud\n\n` +
+  `- [Jewellery software in Panvel](${url(base, "/jewellery-software-panvel")}): local demo, setup and support for jewellers in Panvel and Navi Mumbai\n- [Website designs](${url(base, "/website-designs")}): 15 website designs for jewellery shops\n- [Founder](${url(base, "/founder")}): ${FOUNDER.name}, founder of CaratCloud\n- [Co-founder](${url(base, "/co-founder")}): ${COFOUNDER.name}, co-founder and CMO of CaratCloud\n\n## News\n\n- ${NEWS.title}. ${NEWS.text}\n- Now serving ${CUSTOMERS} customers.\n\n` +
   `## Prices (monthly, taxes extra)\n\n${PLANS.map((p) => `- ${p.name}: ${inr(p.price)} (${p.logins})`).join("\n")}\n` +
   `${SOCIAL.map((s) => `- ${s.name} social media package: ${inr(s.price)}`).join("\n")}\n\n` +
   `## Contact\n\n- Phone / WhatsApp: ${PHONE_DISPLAY}\n- Email: ${EMAIL}\n- Founder: ${FOUNDER.name} (${FOUNDER.portfolio})\n`;

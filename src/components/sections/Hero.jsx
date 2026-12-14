@@ -5,6 +5,7 @@ import { MaskLine } from "../site/Motion";
 import { DemoButton, GhostButton } from "../site/Buttons";
 import { Phone } from "../site/Phone";
 import { scrollToId } from "@/lib/site";
+import { CUSTOMERS } from "@/data/caratcloud";
 
 const HeroStage = () => {
   const ref = useRef(null);
@@ -62,6 +63,9 @@ export const Hero = () => (
     <div className="absolute -top-40 right-[-10%] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.28),transparent_65%)]" />
     <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 pt-32 pb-16 sm:pt-40 lg:grid-cols-[1.2fr_1fr] lg:pb-24">
       <div>
+        <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/80 px-4 py-2 text-sm font-semibold text-navy" data-testid="hero-customers">
+          <CheckCircle2 className="h-4 w-4 text-gold" />Now serving {CUSTOMERS} customers
+        </p>
         <h1 className="font-display font-extrabold tracking-[-0.035em] text-navy leading-[0.95] text-[2.75rem] sm:text-6xl lg:text-[4.1rem] xl:text-[4.6rem]" data-testid="hero-headline">
           <MaskLine delay={0.15}>Your shop runs</MaskLine>
           <MaskLine delay={0.28}>on <em className="font-serif-i font-normal gold-text pr-2">software,</em></MaskLine>
